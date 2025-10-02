@@ -22,7 +22,9 @@ export function createApp(root) {
 
   root.innerHTML = `
     <main class="app">
-      <input id="cliInput" autocomplete="off" spellcheck="false" placeholder="Input here..." />
+      <form id="cliForm">
+        <input id="cliInput" autocomplete="off" spellcheck="false" placeholder="Input here..." />
+      </form>
       <nav class="tabs">
         <button data-panel="path" type="button">path</button>
         <button data-panel="file" type="button">file</button>
@@ -31,6 +33,7 @@ export function createApp(root) {
       <section class="panel" id="panel"></section>
     </main>`;
 
+  const form = root.querySelector('#cliForm');
   const input = root.querySelector('#cliInput');
   const panel = root.querySelector('#panel');
   const tabs = [...root.querySelectorAll('.tabs button')];
@@ -51,13 +54,14 @@ export function createApp(root) {
     }
   };
 
-  input.addEventListener('keydown', async (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const line = input.value;
-      input.value = '';
-      await runCommand(app, line);
-    }
+  // 用 form，避免焦点问题
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const line = input.value.trim();
+    if (!line) return;
+    input.value = '';
+    await runCommand(app, line);
+    input.focus();
   });
 
   tabs.forEach(btn => {

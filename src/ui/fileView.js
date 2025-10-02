@@ -34,7 +34,6 @@ export function renderFile(el, app) {
     ta.value = file.content;
     ta.oninput = () => updateFile(state, file.path, ta.value);
     body.appendChild(ta);
-    setTimeout(() => ta.focus(), 0);
   } else {
     renderFileContent(body, file);
   }

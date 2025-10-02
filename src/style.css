@@ -22,8 +22,8 @@ button, input, textarea { font: inherit; }
   background: #fff;
   border: 1px #ddd solid;
   border-radius: 10px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   font-family: ui-monospace, Consolas, monospace;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);  /* 用阴影代替边框 */
 }
 /* 切换标签 */
 .tabs {
@@ -32,7 +32,7 @@ button, input, textarea { font: inherit; }
   background: #fff;
   border-radius: 10px;
   padding: 4px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);  /* 用阴影代替边框 */
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 .tabs button {
   border: none;

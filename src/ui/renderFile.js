@@ -4,7 +4,8 @@ import renderMathInElement from 'katex/contrib/auto-render';
 
 const LANG_BY_EXT = {
   js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript',
-  ts: 'typescript', tsx: 'typescript', json: 'json', css: 'css', html: 'markup', xml: 'markup',
+  ts: 'typescript', tsx: 'typescript', json: 'json', css: 'css',
+  htm: 'markup', html: 'markup', xml: 'markup', svg: 'markup',
   md: 'markdown', go: 'go', rs: 'rust', py: 'python', java: 'java', c: 'c', h: 'c',
   cpp: 'cpp', hpp: 'cpp', cs: 'csharp', sh: 'bash', bash: 'bash', zsh: 'bash',
   yml: 'yaml', yaml: 'yaml', ini: 'ini', toml: 'ini', tex: 'latex', ps1: 'powershell'
