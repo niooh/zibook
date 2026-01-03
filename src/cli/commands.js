@@ -1,47 +1,61 @@
 import { parseCommand } from './parser.js';
+import {
+  HELP,
+  hasHelpFlag,
+  usageOf,
+  commandHelpText,
+  allHelpText,
+} from './helper.js';
+
 import { chooseFiles, readImportFiles } from '../io/input.js';
-import { importReplaceAll, importAppend, openFile, removePath, filesToArray } from '../core/files.js';
+import {
+  importReplaceAll,
+  importAppend,
+  openFile,
+  removePath,
+  filesToArray,
+} from '../core/files.js';
 import { collectAll, collectTarget, downloadItems } from '../core/export.js';
 import { saveSnapshot, clearSnapshot } from '../core/storage.js';
 
-/**
- * 执行用户输入的命令
- * @param {Object} app - 应用实例，包含状态和UI方法
- * @param {string} line - 用户输入的命令行
- */
-export async function runCommand(app, line) {
-  const cmd = parseCommand(line);
-  if (!cmd.name) return;
-  app.log(`> ${line}`);
-
-  try {
-    switch (cmd.name) {
-      case 'import': return await cmdImport(app, cmd.args);
-      case 'export': return await cmdExport(app, cmd.args);
-      case 'open': return cmdOpen(app, cmd.args);
-      case 'rm': return cmdRm(app, cmd.args);
-      case 'store': return await cmdStore(app, cmd.args);
-      case 'file': return cmdFile(app, cmd.args);
-      case 'path': return cmdPath(app, cmd.args);
-      case 'help': return cmdHelp(app);
-      default: app.log(`error: unknown command: ${cmd.name}`);
-    }
-  } catch (err) {
-    app.log(`error: ${err.message || err}`);
-  } finally {
-    app.render();
-  }
-}
+/* 命令执行函数 */
 
 /**
- * import命令：导入文件/ZIP
- * 支持 -a/--append (追加) 和 -o/--overwrite (覆盖) 模式
+ * import 导入命令
+ * @param {object} app 应用实例
+ * @param {string[]} args 命令参数数组 [-a/-o/--append/--overwrite]
+ * @returns {Promise<void>}
  */
 async function cmdImport(app, args) {
-  const append = args.includes('-a') || args.includes('--append');
-  const overwrite = args.includes('-o') || args.includes('--overwrite');
+  if (args.length > 1) {
+    throw new Error(`usage: ${usageOf('import')}`);
+  }
+
+  let append = false;
+  let overwrite = false;
+
+  switch (args[0]) {
+    // 无参数：整体覆盖性导入
+    case undefined:
+      break;
+
+    // 追加导入：冲突时保留旧文件
+    case '-a': case '--append':
+      append = true;
+      break;
+
+    // 覆盖导入：冲突时覆盖旧文件
+    case '-o': case '--overwrite':
+      overwrite = true;
+      break;
+
+    default:
+      throw new Error(`unknown option: ${args[0]}, usage: ${usageOf('import')}`);
+  }
+
   const files = await chooseFiles();
   if (!files.length) return app.log('import cancelled');
+
   const items = await readImportFiles(files);
   if (!items.length) return app.log('no text file imported');
 
@@ -54,96 +68,198 @@ async function cmdImport(app, args) {
 }
 
 /**
- * export命令：导出文件
- * 支持 -a (all) 和 -f (指定路径 file) 参数
+ * export 导出命令
+ * @param {object} app 应用实例
+ * @param {string[]} args 命令参数 [-a / -f path]
+ * @returns {Promise<void>}
  */
 async function cmdExport(app, args) {
-  if (args[0] === '-a') {
-    const items = collectAll(app.state);
-    if (!items.length) throw new Error('no file to export');
-    await downloadItems(items, 'zibook.zip', true);
-    return app.log(`exported zip: ${items.length} files`);
+  switch (args[0]) {
+    // -a：导出全部文件打包 zip
+    case '-a': {
+      const items = collectAll(app.state);
+      if (!items.length) throw new Error('no file to export');
+
+      await downloadItems(items, 'zibook.zip', true);
+      return app.log(`exported zip: ${items.length} files`);
+    }
+
+    // -f：导出单个文件或指定文件夹
+    case '-f': {
+      const target = args.slice(1).join(' ');
+      if (!target) throw new Error('missing path');
+
+      const { type, items } = collectTarget(app.state, target);
+
+      const zipName = type === 'dir'
+        ? `${target.replace(/\/$/, '').split('/').pop() || 'folder'}.zip`
+        : null;
+
+      await downloadItems(items, zipName, type === 'dir');
+      return app.log(`exported ${type}: ${target}`);
+    }
+
+    default:
+      throw new Error(`usage: ${usageOf('export')}`);
   }
-  if (args[0] === '-f') {
-    const target = args.slice(1).join(' ');
-    if (!target) throw new Error('missing path');
-    const { type, items } = collectTarget(app.state, target);
-    await downloadItems(items, type === 'dir' ? `${target.replace(/\/$/, '').split('/').pop() || 'folder'}.zip` : null, type === 'dir');
-    return app.log(`exported ${type}: ${target}`);
-  }
-  throw new Error('usage: export -a | export -f <path>');
 }
 
+/**
+ * open 打开选中文件命令
+ * @param {object} app 应用实例
+ * @param {string[]} args 文件路径
+ */
 function cmdOpen(app, args) {
   const path = args.join(' ');
-  if (!path) throw new Error('missing file path');
+  if (!path) throw new Error(`usage: ${usageOf('open')}`);
+
   openFile(app.state, path);
   app.log(`opened: ${app.state.selectedFile}`);
 }
 
 /**
- * rm命令：删除文件或文件夹
+ * rm 删除文件/目录命令
+ * @param {object} app 应用实例
+ * @param {string[]} args 待删除路径
  */
 function cmdRm(app, args) {
   const path = args.join(' ');
-  if (!path) throw new Error('missing path');
+  if (!path) throw new Error(`usage: ${usageOf('rm')}`);
+
   const res = removePath(app.state, path);
   app.log(`removed ${res.kind}: ${path} (${res.count} file${res.count > 1 ? 's' : ''})`);
 }
 
 /**
- * store命令：持久化操作
- * -a: 保存当前工作区到IndexedDB
- * -c: 清除IndexedDB中的保存
+ * store 本地快照持久化命令
+ * @param {object} app 应用实例
+ * @param {string[]} args [-a保存 / -c清空]
+ * @returns {Promise<void>}
  */
 async function cmdStore(app, args) {
-  if (args[0] === '-a') {
-    const files = filesToArray(app.state);
-    await saveSnapshot(files);
-    return app.log(`stored: ${files.length} files`);
+  switch (args[0]) {
+    // -a：保存当前全部文件到 IndexedDB
+    case '-a': {
+      const files = filesToArray(app.state);
+      await saveSnapshot(files);
+      return app.log(`stored: ${files.length} files`);
+    }
+
+    // -c：清空 IndexedDB 快照
+    case '-c':
+      await clearSnapshot();
+      return app.log('storage cleared');
+
+    default:
+      throw new Error(`usage: ${usageOf('store')}`);
   }
-  if (args[0] === '-c') {
-    await clearSnapshot();
-    return app.log('storage cleared');
-  }
-  throw new Error('usage: store -a | store -c');
 }
 
 /**
- * file命令：控制文件查看模式
- * -e: 切换到 edit 模式
- * -r: 切换到 read only 模式
+ * file 切换文件预览编辑模式
+ * @param {object} app 应用实例
+ * @param {string[]} args [-e编辑 / -r只读]
  */
 function cmdFile(app, args) {
-  if (args[0] === '-e') {
-    if (!app.state.selectedFile) throw new Error('no selected file');
-    app.state.fileMode = 'edit';
-    return app.log(`file mode: edit`);
+  switch (args[0]) {
+    // edit：纯文本编辑模式
+    case '-e':
+      if (!app.state.selectedFile) throw new Error('no selected file');
+      app.state.fileMode = 'edit';
+      return app.log('file mode: edit');
+
+    // read：只读渲染模式
+    case '-r':
+      app.state.fileMode = 'read';
+      return app.log('file mode: read');
+
+    default:
+      throw new Error(`usage: ${usageOf('file')}`);
   }
-  if (args[0] === '-r') {
-    app.state.fileMode = 'read';
-    return app.log(`file mode: read`);
-  }
-  throw new Error('usage: file -e | file -r');
 }
 
 /**
- * path命令：控制目录树展示模式
- * -s: simple模式，只显示直接子节点
- * -a: all模式，递归显示所有节点
+ * path 目录树展示模式切换
+ * @param {object} app 应用实例
+ * @param {string[]} args [-s精简 / -a全展开]
  */
 function cmdPath(app, args) {
-  if (args[0] === '-s') {
-    app.state.pathMode = 'simple';
-    return app.log('path mode: simple');
+  switch (args[0]) {
+    // simple：只展示一级子目录
+    case '-s':
+      app.state.pathMode = 'simple';
+      return app.log('path mode: simple');
+
+    // all：递归展示所有层级目录
+    case '-a':
+      app.state.pathMode = 'all';
+      return app.log('path mode: all');
+
+    default:
+      throw new Error(`usage: ${usageOf('path')}`);
   }
-  if (args[0] === '-a') {
-    app.state.pathMode = 'all';
-    return app.log('path mode: all');
-  }
-  throw new Error('usage: path -s | path -a');
 }
 
-function cmdHelp(app) {
-  app.log(`commands:\nimport [-a|--append|-o|--overwrite]\nexport -a\nexport -f <path>\nopen <file_path>\nrm <file_or_folder_path>\nstore -a | store -c\nfile -e | file -r\npath -s | path -a`);
+/**
+ * help 帮助信息命令
+ * @param {object} app 应用实例
+ * @param {string[]} args [可选：指定命令名]
+ */
+function cmdHelp(app, args = []) {
+  const name = args[0];
+
+  if (name) {
+    app.log(commandHelpText(name));
+    return;
+  }
+
+  app.log(allHelpText());
+}
+
+/* 命令注册表组装（逐条绑定） */
+
+// 给 HELP 添加 run 字段
+HELP.import.run = cmdImport;
+HELP.export.run = cmdExport;
+HELP.open.run   = cmdOpen;
+HELP.rm.run     = cmdRm;
+HELP.store.run  = cmdStore;
+HELP.file.run   = cmdFile;
+HELP.path.run   = cmdPath;
+
+/**
+ * 入口：解析并执行控制台输入命令
+ * @param {object} app 应用全局实例（state状态、log日志、render渲染）
+ * @param {string} line 用户原始输入命令字符串
+ * @returns {Promise<void>}
+ */
+export async function runCommand(app, line) {
+  const cmd = parseCommand(line);
+  if (!cmd.name) return;
+
+  app.log(`> ${line}`);
+
+  try {
+    if (cmd.name === 'help') {
+      return cmdHelp(app, cmd.args);
+    }
+
+    const command = HELP[cmd.name];   // 现在 HELP 已经包含 run 函数
+
+    if (!command) {
+      app.log(`error: unknown command: ${cmd.name}`);
+      app.log('type "help" to see available commands');
+      return;
+    }
+
+    if (hasHelpFlag(cmd.args)) {
+      return cmdHelp(app, [cmd.name]);
+    }
+
+    return await command.run(app, cmd.args);
+  } catch (err) {
+    app.log(`error: ${err.message || err}`);
+  } finally {
+    app.render();
+  }
 }
