@@ -31,10 +31,10 @@ examples:
 
 options:
   -a
-    导出全部文件为 zibook.zip。
+    all，导出全部文件为 zibook.zip。
 
   -f <file_path>
-    导出单个文件。
+    file，导出单个文件。
 
   -f <folder>/
     导出指定文件夹为 zip。
@@ -61,10 +61,7 @@ examples:
   rm: {
     summary: '删除文件或文件夹',
     usage: 'rm <path>',
-    help: `删除指定文件或文件夹。
-
-notes:
-  如果 path 指向文件夹，会删除该文件夹下的所有文件。
+    help: `移除指定文件或文件夹。
 
 examples:
   rm README.md
@@ -77,15 +74,16 @@ examples:
     help: `控制浏览器本地 IndexedDB 中的工作区快照。
 
 options:
-  -a 保存当前所有文件，页面下次打开时可自动恢复。
-  -c 清除已保存的本地快照。
+  -a
+    all，保存当前所有文件，页面下次打开时可自动恢复。
+  -c
+    clear，清除已保存的本地快照。
 
 notes:
   store 只影响页面重启后的状态恢复，不影响 import 命令行为。
 
 examples:
-  store -a
-  store -c`,
+  store -a`,
   },
 
   file: {
@@ -104,8 +102,7 @@ notes:
   进入 edit 模式前必须已选中文件。
 
 examples:
-  file -e
-  file -r`,
+  file -e`,
   },
 
   path: {
@@ -132,7 +129,7 @@ examples:
  * @returns {boolean}
  */
 export function hasHelpFlag(args) {
-  return args.includes('-h') || args.includes('--help');
+  return args.includes('-h');
 }
 
 /**
@@ -176,7 +173,6 @@ ${rows}
 usage:
   help <command>
   <command> -h
-  <command> --help
 
 examples:
   import -h
