@@ -5,10 +5,10 @@
 export const HELP = {
   import: {
     summary: '导入 ZIP 或文本文件',
-    usage: 'import [-a|--append | -o|--overwrite]',
+    usage: 'import [-a, --append | -o, --overwrite]',
     help: `导入 ZIP 包、单个文本文件或多个文本文件。
 
-默认模式：
+default:
   整体覆盖当前工作区，旧文件均不保留。
 
 options:
@@ -20,14 +20,16 @@ options:
 
 examples:
   import
-  import -a
-  import --overwrite`,
+  import -a`,
   },
 
   export: {
     summary: '导出当前文件或目录',
-    usage: 'export -a | export -f <path>',
+    usage: 'export [-a | -f <path>]',
     help: `导出当前工作区中的文件。
+
+default:
+  -a
 
 options:
   -a
@@ -70,8 +72,11 @@ examples:
 
   store: {
     summary: '保存或清除 IndexedDB 工作区快照',
-    usage: 'store -a | store -c',
+    usage: 'store [-a | -c]',
     help: `控制浏览器本地 IndexedDB 中的工作区快照。
+
+default:
+  -a
 
 options:
   -a
@@ -88,7 +93,7 @@ examples:
 
   file: {
     summary: '切换文件查看模式',
-    usage: 'file -e | file -r',
+    usage: 'file [-e | -r]',
     help: `控制 file 面板的查看模式。
 
 options:
@@ -107,7 +112,7 @@ examples:
 
   path: {
     summary: '切换目录树展示模式',
-    usage: 'path -s | path -a',
+    usage: 'path [-s | -a]',
     help: `控制 path 面板的目录树展示方式。
 
 options:
@@ -118,7 +123,6 @@ options:
     all 模式，递归展示全部层级。
 
 examples:
-  path -s
   path -a`,
   },
 };
@@ -138,7 +142,7 @@ export function hasHelpFlag(args) {
  * @returns {string}
  */
 export function usageOf(name) {
-  return HELP[name]?.usage || name;
+  return `usage: ${HELP[name]?.usage || name}`;
 }
 
 /**
@@ -154,7 +158,6 @@ export function commandHelpText(name) {
 
 usage:
   ${item.usage}
-
   ${item.help}`;
 }
 

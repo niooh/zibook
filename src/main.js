@@ -21,5 +21,4 @@ import 'prismjs/components/prism-yaml';
 import { createApp } from './ui/app.js';
 import './style.css';
 
-window.Prism = Prism;
 createApp(document.getElementById('app'));

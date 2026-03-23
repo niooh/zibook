@@ -28,7 +28,7 @@ import { saveSnapshot, clearSnapshot } from '../core/storage.js';
  */
 async function cmdImport(app, args) {
   if (args.length > 1) {
-    throw new Error(`usage: ${usageOf('import')}`);
+    throw new Error(usageOf('import'));
   }
 
   let append = false;
@@ -50,7 +50,7 @@ async function cmdImport(app, args) {
       break;
 
     default:
-      throw new Error(`unknown option: ${args[0]}, usage: ${usageOf('import')}`);
+      throw new Error(`unknown option: ${args[0]}, ${usageOf('import')}`);
   }
 
   const files = await chooseFiles();
@@ -76,7 +76,8 @@ async function cmdImport(app, args) {
 async function cmdExport(app, args) {
   switch (args[0]) {
     // -a：导出全部文件打包 zip
-    case '-a': {
+    case '-a':
+    case undefined: { // 允许无参数匹配
       const items = collectAll(app.state);
       if (!items.length) throw new Error('no file to export');
 
@@ -100,7 +101,7 @@ async function cmdExport(app, args) {
     }
 
     default:
-      throw new Error(`usage: ${usageOf('export')}`);
+      throw new Error(usageOf('export'));
   }
 }
 
@@ -111,7 +112,7 @@ async function cmdExport(app, args) {
  */
 function cmdOpen(app, args) {
   const path = args.join(' ');
-  if (!path) throw new Error(`usage: ${usageOf('open')}`);
+  if (!path) throw new Error(usageOf('open'));
 
   openFile(app.state, path);
   app.log(`opened: ${app.state.selectedFile}`);
@@ -124,7 +125,7 @@ function cmdOpen(app, args) {
  */
 function cmdRm(app, args) {
   const path = args.join(' ');
-  if (!path) throw new Error(`usage: ${usageOf('rm')}`);
+  if (!path) throw new Error(usageOf('rm'));
 
   const res = removePath(app.state, path);
   app.log(`removed ${res.kind}: ${path} (${res.count} file${res.count > 1 ? 's' : ''})`);
@@ -138,43 +139,40 @@ function cmdRm(app, args) {
  */
 async function cmdStore(app, args) {
   switch (args[0]) {
-    // -a：保存当前全部文件到 IndexedDB
-    case '-a': {
+    case '-a': // -a：保存当前全部文件到 IndexedDB
+    case undefined: { // 允许无参数匹配
       const files = filesToArray(app.state);
       await saveSnapshot(files);
       return app.log(`stored: ${files.length} files`);
     }
 
-    // -c：清空 IndexedDB 快照
-    case '-c':
+    case '-c': // -c：清空 IndexedDB 快照
       await clearSnapshot();
       return app.log('storage cleared');
 
     default:
-      throw new Error(`usage: ${usageOf('store')}`);
+      throw new Error(usageOf('store'));
   }
 }
 
 /**
  * file 切换文件预览编辑模式
  * @param {object} app 应用实例
- * @param {string[]} args [-e编辑 / -r只读]
+ * @param {string[]} args
  */
 function cmdFile(app, args) {
   switch (args[0]) {
-    // edit：纯文本编辑模式
     case '-e':
       if (!app.state.selectedFile) throw new Error('no selected file');
       app.state.fileMode = 'edit';
       return app.log('file mode: edit');
 
-    // read：只读渲染模式
     case '-r':
       app.state.fileMode = 'read';
       return app.log('file mode: read');
 
     default:
-      throw new Error(`usage: ${usageOf('file')}`);
+      throw new Error(usageOf('file'));
   }
 }
 
@@ -185,18 +183,16 @@ function cmdFile(app, args) {
  */
 function cmdPath(app, args) {
   switch (args[0]) {
-    // simple：只展示一级子目录
-    case '-s':
+    case '-s': // simple：只展示一级子目录
       app.state.pathMode = 'simple';
       return app.log('path mode: simple');
 
-    // all：递归展示所有层级目录
-    case '-a':
+    case '-a': // all：递归展示所有层级目录
       app.state.pathMode = 'all';
       return app.log('path mode: all');
 
     default:
-      throw new Error(`usage: ${usageOf('path')}`);
+      throw new Error(usageOf('path'));
   }
 }
 
