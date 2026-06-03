@@ -17,21 +17,8 @@ export function createApp(root) {
     pathMode: 'simple',
     panel: 'path',
     expandedDirs: new Set(),
-    logs: ['zibook ready, type `help` for commands.']
+    logs: []
   };
-
-  root.innerHTML = `\
-<main class="app">
-  <form id="cliForm">
-    <input id="cliInput" autocomplete="off" spellcheck="false" placeholder="Input here..." />
-  </form>
-  <nav class="tabs">
-    <button data-panel="path" type="button">Path</button>
-    <button data-panel="file" type="button">File</button>
-    <button data-panel="log" type="button">Log</button>
-  </nav>
-  <section class="panel" id="panel"></section>
-</main>`;
 
   const form = root.querySelector('#cliForm');
   const input = root.querySelector('#cliInput');
@@ -41,7 +28,7 @@ export function createApp(root) {
   const app = {
     state,
     log(msg) {
-      state.logs.push(String(msg));
+      state.logs.push(msg);
       if (state.logs.length > 1000) state.logs.splice(0, state.logs.length - 1000);
       if (state.panel === 'log') this.render();
     },

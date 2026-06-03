@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>zibook</title>
+</head>
+<body>
+  <div id="app">
+    <main class="app">
+      <form id="cliForm">
+        <input id="cliInput" autocomplete="off" spellcheck="false" placeholder="Input here..." />
+      </form>
+      <nav class="tabs">
+        <button data-panel="path" type="button">Path</button>
+        <button data-panel="file" type="button">File</button>
+        <button data-panel="log" type="button">Log</button>
+      </nav>
+      <section class="panel" id="panel"></section>
+    </main>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
