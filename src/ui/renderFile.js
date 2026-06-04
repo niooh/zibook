@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import Prism from 'prismjs';
 import renderMathInElement from 'katex/contrib/auto-render';
+import { extname, isImage, getLang } from '../core/mime.js';
 
 const ESCAPE_CHARS = { 
   '&': '&amp;', '<': '&lt;', 
@@ -8,15 +9,6 @@ const ESCAPE_CHARS = {
 };
 // HTML转义工具
 const escapeHTML = str => str.replace(/[&<>"]/g, char => ESCAPE_CHARS[char]);
-
-const LANG_BY_EXT = {
-  js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript',
-  ts: 'typescript', tsx: 'typescript', json: 'json', css: 'css',
-  htm: 'markup', html: 'markup', xml: 'markup', svg: 'markup',
-  md: 'markdown', go: 'go', rs: 'rust', py: 'python', java: 'java', c: 'c', h: 'c',
-  cpp: 'cpp', hpp: 'cpp', cs: 'csharp', sh: 'bash', bash: 'bash', zsh: 'bash',
-  yml: 'yaml', yaml: 'yaml', ini: 'ini', toml: 'ini', tex: 'latex', ps1: 'powershell'
-};
 
 // 定义渲染器，从而在 Marked 渲染时直接产出高亮 HTML
 const renderer = new marked.Renderer();
@@ -29,10 +21,12 @@ renderer.code = function({ text, lang }) {
 
 marked.setOptions({ renderer, gfm: true, breaks: true });
 
+/* 根据后缀渲染文件 */
 export function renderFileContent(el, file) {
   const ext = extname(file.path);
   if (ext === 'md') renderMarkdown(el, file.content);
-  else renderCode(el, file.content, LANG_BY_EXT[ext] || 'plaintext');
+  else if (isImage(ext)) renderImage(el, file.content);
+  else renderCode(el, file.content, getLang(ext));
 }
 
 function renderMarkdown(el, md) {
@@ -60,6 +54,10 @@ function renderMarkdown(el, md) {
   });
 }
 
+function renderImage(el, dataUrl) {
+  el.innerHTML = `<img src="${dataUrl}" alt="image" width="95%" />`;
+}
+
 function renderCode(el, code, lang) {
   const language = Prism.languages[lang] ? lang : 'plaintext';
   // 直接用字符串 API 得到高亮后的 HTML
@@ -68,9 +66,4 @@ function renderCode(el, code, lang) {
   );
   el.innerHTML = `<pre class="language-${language}">` + 
     `<code class="language-${language}">${highlighted}</code></pre>`;
-}
-
-function extname(path) {
-  const m = path.toLowerCase().match(/\.([^.\/]+)$/);
-  return m ? m[1] : '';
 }
