@@ -1,3 +1,8 @@
+/**
+ * IndexedDB 快照存储模块。
+ * 保存整个树对象，恢复时直接赋值。
+ */
+
 const DB = 'zibook-db';
 const STORE = 'snapshots';
 const KEY = 'workspace';
@@ -15,9 +20,13 @@ function txStore(db, mode) {
   return db.transaction(STORE, mode).objectStore(STORE);
 }
 
-export async function saveSnapshot(files) {
+/**
+ * 保存当前树到 IndexedDB。
+ * @param {object} tree
+ */
+export async function saveSnapshot(tree) {
   const db = await openDb();
-  const data = { version: 1, time: Date.now(), files };
+  const data = { time: Date.now(), tree };
   return new Promise((resolve, reject) => {
     const req = txStore(db, 'readwrite').put(data, KEY);
     req.onsuccess = () => resolve(data);
@@ -25,6 +34,7 @@ export async function saveSnapshot(files) {
   });
 }
 
+/** 加载上一次保存的树对象，如果没有则返回 null */
 export async function loadSnapshot() {
   const db = await openDb();
   return new Promise((resolve, reject) => {
@@ -34,6 +44,7 @@ export async function loadSnapshot() {
   });
 }
 
+/** 清空已保存的快照 */
 export async function clearSnapshot() {
   const db = await openDb();
   return new Promise((resolve, reject) => {

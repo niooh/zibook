@@ -64,7 +64,7 @@ async function cmdImport(app, args) {
     : importReplaceAll(app.state, items);
 
   for (const c of res.conflicts) app.log(`conflict: ${c}`);
-  app.log(`imported: ${res.imported}`);
+  app.log(`imported ${res.imported}`);
 }
 
 /**
@@ -82,7 +82,7 @@ async function cmdExport(app, args) {
       if (!items.length) throw new Error('no file to export');
 
       await downloadItems(items, 'zibook.zip', true);
-      return app.log(`exported zip: ${items.length} files`);
+      return app.log(`exported ${items.length} files`);
     }
 
     // -f：导出单个文件或指定文件夹
@@ -115,7 +115,7 @@ function cmdOpen(app, args) {
   if (!path) throw new Error(usageOf('open'));
 
   openFile(app.state, path);
-  app.log(`opened: ${app.state.selectedFile}`);
+  app.log(`opened ${app.state.selectedFile}`);
 }
 
 /**
@@ -133,23 +133,18 @@ function cmdRm(app, args) {
 
 /**
  * store 本地快照持久化命令
- * @param {object} app 应用实例
- * @param {string[]} args [-a保存 / -c清空]
- * @returns {Promise<void>}
  */
 async function cmdStore(app, args) {
   switch (args[0]) {
     case '-a': // -a：保存当前全部文件到 IndexedDB
     case undefined: { // 允许无参数匹配
       const files = filesToArray(app.state);
-      await saveSnapshot(files);
-      return app.log(`stored: ${files.length} files`);
+      await saveSnapshot(app.state.files); // 直接保存树对象
+      return app.log(`stored ${files.length} files`);
     }
-
     case '-c': // -c：清空 IndexedDB 快照
       await clearSnapshot();
       return app.log('storage cleared');
-
     default:
       throw new Error(usageOf('store'));
   }
@@ -165,11 +160,16 @@ function cmdFile(app, args) {
     case '-e':
       if (!app.state.selectedFile) throw new Error('no selected file');
       app.state.fileMode = 'edit';
-      return app.log('file mode: edit');
+      return app.log('switched file mode to edit');
 
     case '-r':
       app.state.fileMode = 'read';
-      return app.log('file mode: read');
+      return app.log('switched file mode to read');
+
+    case '--raw':
+      if (!app.state.selectedFile) throw new Error('no selected file');
+      app.state.fileMode = 'raw';
+      return app.log('switched file mode to raw');
 
     default:
       throw new Error(usageOf('file'));
@@ -185,11 +185,11 @@ function cmdPath(app, args) {
   switch (args[0]) {
     case '-s': // simple：只展示一级子目录
       app.state.pathMode = 'simple';
-      return app.log('path mode: simple');
+      return app.log('switched path mode to simple');
 
     case '-a': // all：递归展示所有层级目录
       app.state.pathMode = 'all';
-      return app.log('path mode: all');
+      return app.log('switched path mode to all');
 
     default:
       throw new Error(usageOf('path'));
@@ -212,9 +212,7 @@ function cmdHelp(app, args = []) {
   app.log(allHelpText());
 }
 
-/* 命令注册表组装（逐条绑定） */
-
-// 给 HELP 添加 run 字段
+// 给 HELP 添加 run 字段，绑定函数
 HELP.import.run = cmdImport;
 HELP.export.run = cmdExport;
 HELP.open.run   = cmdOpen;
@@ -243,8 +241,8 @@ export async function runCommand(app, line) {
     const command = HELP[cmd.name];   // 现在 HELP 已经包含 run 函数
 
     if (!command) {
-      app.log(`error: unknown command: ${cmd.name}`);
-      app.log('type "help" to see available commands');
+      app.logErr(`unknown command: ${cmd.name}`);
+      app.log('type `help` to see available commands');
       return;
     }
 
@@ -254,7 +252,7 @@ export async function runCommand(app, line) {
 
     return await command.run(app, cmd.args);
   } catch (err) {
-    app.log(`error: ${err.message || err}`);
+    app.logErr(err.message || err);
   } finally {
     app.render();
   }

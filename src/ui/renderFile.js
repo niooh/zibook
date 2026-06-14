@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import Prism from 'prismjs';
 import renderMathInElement from 'katex/contrib/auto-render';
 import { extname, isImage, getLang } from '../core/mime.js';
+import { protectMath } from './protectMath.js';
 
 const ESCAPE_CHARS = { 
   '&': '&amp;', '<': '&lt;', 
@@ -30,27 +31,24 @@ export function renderFileContent(el, file) {
 }
 
 function renderMarkdown(el, md) {
-  const mathBlocks = [];
-  const protectedMd = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, body) => {
-    const key = `@@MATH_BLOCK_${mathBlocks.length}@@`;
-    mathBlocks.push(`$$${body}$$`);
-    return key;
+  const { protectedMd, mathBlocks } = protectMath(md);
+  el.innerHTML = `<div class="md-body">${marked.parse(protectedMd)}</div>`;
+
+  // 把占位 span 替换回真正的公式文本（直接操作 DOM）
+  el.querySelectorAll('.-math').forEach(span => {
+    const id = parseInt(span.dataset.id);
+    span.replaceWith(document.createTextNode(mathBlocks[id]));
   });
-  let html = marked.parse(protectedMd);
-  mathBlocks.forEach((block, i) => html = html.replace(`@@MATH_BLOCK_${i}@@`, block));
-  el.innerHTML = `<div class="md-body">${html}</div>`;
+
+  // 最后再由 KaTeX 渲染所有公式
   renderMathInElement(el, {
     delimiters: [
-      // 传统TeX风格
       { left: '$$', right: '$$', display: true },
-      { left: '$', right: '$', display: false },
-      // LaTeX标准风格，需要前面加处理
-      // { left: '\\[', right: '\\]', display: true },
-      // { left: '\\(', right: '\\)', display: false },
+      { left: '$',  right: '$',  display: false }
     ],
     throwOnError: false,
     processEscapes: true,
-    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    skipTags: ['script','noscript','style','textarea','pre','code']
   });
 }
 

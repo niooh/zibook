@@ -1,6 +1,9 @@
-import { updateFile } from '../core/files.js';
+import { getFile, updateFile } from '../core/files.js';
 import { renderFileContent } from './renderFile.js';
 
+/**
+ * 渲染文件查看 / 编辑面板。
+ */
 export function renderFile(el, app) {
   const { state } = app;
   el.innerHTML = '';
@@ -10,8 +13,11 @@ export function renderFile(el, app) {
     return;
   }
 
-  const file = state.files.get(state.selectedFile);
-  if (!file) {
+  let file;
+  try {
+    file = getFile(state, state.selectedFile);
+  } catch {
+    // 文件可能已被外部删除
     state.selectedFile = null;
     state.fileMode = 'read';
     el.innerHTML = '<div class="empty">selected file missing</div>';
@@ -34,6 +40,9 @@ export function renderFile(el, app) {
     ta.value = file.content;
     ta.oninput = () => updateFile(state, file.path, ta.value);
     body.appendChild(ta);
+  } else if (state.fileMode === 'raw') { // 用于让用户选择渲染静态 html, svg
+    body.innerHTML = file.content
+      .replace(/<\s*\/?\s*script/gi, '&lt;$&script');
   } else {
     renderFileContent(body, file);
   }

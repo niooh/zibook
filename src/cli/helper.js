@@ -1,22 +1,19 @@
 /**
  * CLI 帮助信息配置
- * 只保存命令说明、usage 和详细 help，不保存 run 函数，避免和 commands.js 形成循环依赖。
+ * 只保存命令简要说明、usage 和详细描述，不保存 run 函数避免循环依赖。
  */
 export const HELP = {
   import: {
-    summary: '导入 ZIP 或文本文件',
+    summary: 'import ZIP or text files',
     usage: 'import [-a, --append | -o, --overwrite]',
-    help: `导入 ZIP 包、单个文本文件或多个文本文件。
-
-default:
-  整体覆盖当前工作区，旧文件均不保留。
+    desc: `default: replace the entire workspace; old files are not kept.
 
 options:
   -a, --append
-    追加导入，遇到根目录冲突时保留旧文件。
+    append import, keep old files on root-level conflicts.
 
   -o, --overwrite
-    追加导入，遇到根目录冲突时覆盖旧文件。
+    append import, overwrite old files on root-level conflicts.
 
 examples:
   import
@@ -24,22 +21,19 @@ examples:
   },
 
   export: {
-    summary: '导出当前文件或目录',
+    summary: 'export files or directories',
     usage: 'export [-a | -f <path>]',
-    help: `导出当前工作区中的文件。
-
-default:
-  -a
+    desc: `default: -a
 
 options:
   -a
-    all，导出全部文件为 zibook.zip。
+    export all files as “zibook.zip”.
 
   -f <file_path>
-    file，导出单个文件。
+    export a single file.
 
   -f <folder>/
-    导出指定文件夹为 zip。
+    export a directory as a zip.
 
 examples:
   export -a
@@ -48,12 +42,12 @@ examples:
   },
 
   open: {
-    summary: '打开并选中文件',
+    summary: 'open a file',
     usage: 'open <file_path>',
-    help: `打开指定文件，等同于在 path 面板中点击文件。
+    desc: `equivalent to clicking on a file in the path panel.
 
 notes:
-  open 只改变 selectedFile，不强制切换 UI 面板。
+  open only changes the selected file; it does not switch the UI panel.
 
 examples:
   open README.md
@@ -61,9 +55,9 @@ examples:
   },
 
   rm: {
-    summary: '删除文件或文件夹',
+    summary: 'remove a file or directory',
     usage: 'rm <path>',
-    help: `移除指定文件或文件夹。
+    desc: `removes the specified path. if it is a directory, all files inside it are also deleted.
 
 examples:
   rm README.md
@@ -71,56 +65,54 @@ examples:
   },
 
   store: {
-    summary: '保存或清除 IndexedDB 工作区快照',
+    summary: 'save or clear the IndexedDB workspace snapshot',
     usage: 'store [-a | -c]',
-    help: `控制浏览器本地 IndexedDB 中的工作区快照。
-
-default:
-  -a
+    desc: `default: -a
 
 options:
   -a
-    all，保存当前所有文件，页面下次打开时可自动恢复。
+    save all current files. they will be restored the next time the page opens.
+
   -c
-    clear，清除已保存的本地快照。
+    clear the saved snapshot.
 
 notes:
-  store 只影响页面重启后的状态恢复，不影响 import 命令行为。
+  store only affects state restoration after a page reload. it does not affect the import command.
 
 examples:
-  store -a`,
+  store
+  store -c`,
   },
 
   file: {
-    summary: '切换文件查看模式',
+    summary: 'switch the file view mode',
     usage: 'file [-e | -r]',
-    help: `控制 file 面板的查看模式。
-
-options:
+    desc: `options:
   -e
-    edit 模式，使用纯文本 textarea 编辑当前文件。
+    edit mode – use a plain textarea to edit the current file.
 
   -r
-    read only 模式，渲染 Markdown、代码等内容。
+    read-only mode – render Markdown, code, etc.
+
+  --raw
+    raw innerHTML mode – render file content as HTML after escaping <script> tags, useful for static HTML or SVG files.
 
 notes:
-  进入 edit 模式前必须已选中文件。
+  a file must be selected before entering edit mode.
 
 examples:
   file -e`,
   },
 
   path: {
-    summary: '切换目录树展示模式',
+    summary: 'switch the directory tree display mode',
     usage: 'path [-s | -a]',
-    help: `控制 path 面板的目录树展示方式。
-
-options:
+    desc: `options:
   -s
-    simple 模式，只展示直接子节点。
+    simple mode – show only direct children.
 
   -a
-    all 模式，递归展示全部层级。
+    all mode – recursively expand all levels.
 
 examples:
   path -a`,
@@ -152,13 +144,12 @@ export function usageOf(name) {
  */
 export function commandHelpText(name) {
   const item = HELP[name];
-  if (!item) return `error: unknown command: ${name}`;
-
-  return `${name}
+  if (!item) return `unknown command: ${name}`;
+  return `  ${name} -> ${item.summary}
 
 usage:
   ${item.usage}
-  ${item.help}`;
+  ${item.desc}`;
 }
 
 /**

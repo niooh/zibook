@@ -125,7 +125,6 @@ code[class*="language-"] {
 .md-body th, .md-body td { border: 1px solid #ddd; padding: 6px 10px; }
 .md-body img { max-width: 100%; }
 .md-body :not(pre) > code { background: #f3f3f3; border-radius: 3px; padding: 2px 4px; }
-.katex-display { overflow-x: auto; overflow-y: hidden; }
 
 @media (max-width: 680px) {
   .app { padding: 6px; gap: 6px; }

@@ -3,21 +3,20 @@ import { renderFile } from './fileView.js';
 import { renderLog } from './logView.js';
 import { runCommand } from '../cli/commands.js';
 import { loadSnapshot } from '../core/storage.js';
-import { setFiles } from '../core/files.js';
+import { filesToArray } from '../core/files.js';
 
 /**
- * 创建应用实例
- * @param {HTMLElement} root - 根DOM元素
+ * 创建应用实例，初始化状态并绑定界面。
  */
 export function createApp(root) {
   const state = {
-    files: new Map(),
+    files: {},
     selectedFile: null,
     fileMode: 'read',
     pathMode: 'simple',
     panel: 'path',
     expandedDirs: new Set(),
-    logs: []
+    logs: [],
   };
 
   const form = root.querySelector('#cliForm');
@@ -27,22 +26,31 @@ export function createApp(root) {
 
   const app = {
     state,
+
     log(msg) {
       state.logs.push(msg);
-      if (state.logs.length > 1000) state.logs.splice(0, state.logs.length - 1000);
+      if (state.logs.length > 1000) {
+        state.logs.splice(0, state.logs.length - 1000);
+      }
       if (state.panel === 'log') this.render();
     },
+
+    logErr(msg) {
+      this.log(`error: ${msg}`);
+    },
+
     render() {
-      tabs.forEach(btn => btn.classList.toggle('active', btn.dataset.panel === state.panel));
+      tabs.forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.panel === state.panel)
+      );
       panel.className = `panel panel-${state.panel}`;
       if (state.panel === 'path') renderPath(panel, app);
       else if (state.panel === 'file') renderFile(panel, app);
       else renderLog(panel, state);
-    }
+    },
   };
 
-  // 用 form，避免焦点问题
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const line = input.value.trim();
     if (!line) return;
@@ -63,15 +71,14 @@ export function createApp(root) {
   return app;
 }
 
-/**
- * 从IndexedDB恢复工作区
- */
+/** 从 IndexedDB 恢复工作区 */
 async function restore(app) {
   try {
     const snapshot = await loadSnapshot();
-    if (snapshot?.files?.length) {
-      setFiles(app.state, snapshot.files);
-      app.log(`restored: ${snapshot.files.length} files`);
+    if (snapshot?.tree) {
+      app.state.files = snapshot.tree;
+      const count = filesToArray(app.state).length;
+      app.log(`restored: ${count} files`);
       app.render();
     }
   } catch (err) {
