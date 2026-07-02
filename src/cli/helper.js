@@ -149,7 +149,7 @@ export function commandHelpText(name) {
 
 usage:
   ${item.usage}
-  ${item.desc}`;
+\n${item.desc}`;
 }
 
 /**

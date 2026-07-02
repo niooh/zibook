@@ -4,13 +4,6 @@ import renderMathInElement from 'katex/contrib/auto-render';
 import { extname, isImage, getLang } from '../core/mime.js';
 import { protectMath } from './protectMath.js';
 
-const ESCAPE_CHARS = { 
-  '&': '&amp;', '<': '&lt;', 
-  '>': '&gt;', '"': '&quot;' 
-};
-// HTML转义工具
-const escapeHTML = str => str.replace(/[&<>"]/g, char => ESCAPE_CHARS[char]);
-
 // 定义渲染器，从而在 Marked 渲染时直接产出高亮 HTML
 const renderer = new marked.Renderer();
 renderer.code = function({ text, lang }) {
