@@ -4,7 +4,7 @@
 <h1 align="center">zibook</h1>
 
 A lightweight web reader that turns any ZIP archive of text files into an interactive e-book.
-***One zip, one book*** — no conversion, no server.
+***One zip, one book***.
 
 ## Philosophy
 
