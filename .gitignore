@@ -3,6 +3,7 @@
 .pnp.js
 /design/
 /dist/
+pwd_report.md
 .vite/
 
 .cache/
