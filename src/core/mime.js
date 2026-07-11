@@ -9,6 +9,19 @@ const TEXT_EXTS = new Set([
 // 图片文件扩展名
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif']);
 
+// 扩展名 -> MIME 类型
+const EXT_MIME = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  png: 'image/png',   gif: 'image/gif',
+  webp: 'image/webp', bmp: 'image/bmp',
+  avif: 'image/avif',
+};
+
+/** 根据小写扩展名返回 MIME，未知类型返回空字符串 */
+export function getMimeType(ext) {
+  return EXT_MIME[ext] || '';
+}
+
 // Prism 语言映射
 const LANG_MAP = {
   js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript',
@@ -43,3 +56,4 @@ export function isImage(ext, mimeType = '') {
 export function getLang(ext) {
   return LANG_MAP[ext] || 'plaintext';
 }
+

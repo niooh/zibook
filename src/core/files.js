@@ -112,7 +112,7 @@ function getDirNode(tree, path, create = false) {
  * 获取指定路径的父目录节点及其在父目录中的名称。
  * @returns {{ parent: object, name: string } | null}
  */
-function getParentNode(tree, path, create = false) {
+export function getParentNode(tree, path, create = false) {
   const parts = partsOf(path);
   if (!parts.length) return null;
 
@@ -120,6 +120,30 @@ function getParentNode(tree, path, create = false) {
   const parent = getDirNode(tree, parts.join('/'), create);
   return parent ? { parent, name } : null;
 }
+
+
+/**
+ * 将相对于 baseDir 的相对路径解析为规范绝对路径（去除 . 和 ..）
+ * @param {string} baseDir - 当前文件所在目录，如 "docs/"
+ * @param {string} relative - 相对引用，如 "./img.jpg" 或 "../img.jpg"
+ * @returns {string} 规范路径，如 "docs/img.jpg"
+ */
+export function resolveRelativePath(baseDir, relative) {
+  // 去掉开头的 './' 并拼接
+  let full = baseDir + relative.replace(/^\.\//, '');
+  // 拆分并逐段处理 '.' 和 '..'
+  const segments = full.split('/');
+  const result = [];
+  for (const seg of segments) {
+    if (seg === '..') {
+      if (result.length > 0) result.pop();
+    } else if (seg !== '.' && seg !== '') {
+      result.push(seg);
+    }
+  }
+  return result.join('/');
+}
+
 
 /**
  * 在树中设置一个文件（如果中间目录不存在则自动创建）。

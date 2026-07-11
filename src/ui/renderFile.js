@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import Prism from 'prismjs';
 import renderMathInElement from 'katex/contrib/auto-render';
 import { extname, isImage, getLang } from '../core/mime.js';
+import { normalizePath, getParentNode, resolveRelativePath } from '../core/files.js';
 import { protectMath } from './protectMath.js';
 
 // 定义渲染器，从而在 Marked 渲染时直接产出高亮 HTML
@@ -57,4 +58,25 @@ function renderCode(el, code, lang) {
   );
   el.innerHTML = `<pre class="language-${language}">` + 
     `<code class="language-${language}">${highlighted}</code></pre>`;
+}
+
+
+// 根据工作区文件树解析并替换 img 的 src
+export function resolveLocalImageSources(rootEl, filesTree, currentFilePath) {
+  const baseDir = currentFilePath.includes('/')
+    ? currentFilePath.substring(0, currentFilePath.lastIndexOf('/') + 1)
+    : '';
+
+  rootEl.querySelectorAll('img').forEach(img => {
+    let src = img.getAttribute('src');
+    if (!src) return;
+    // 只处理相对路径。忽略网络路径、data URL 等
+    if (/^(https?:|data:|mailto:|#|\/\/)/i.test(src)) return;
+
+    const absolutePath = normalizePath(resolveRelativePath(baseDir, src));
+    const ref = getParentNode(filesTree, absolutePath, false);
+    if (ref && typeof ref.parent[ref.name] === 'string') {
+      img.src = ref.parent[ref.name]; // 替换为 data URL
+    }
+  });
 }

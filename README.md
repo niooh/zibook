@@ -66,7 +66,3 @@ For detailed options and examples, type `help <command>`.
 ## Data persistence
 
 Files stay in memory while zibook is open. Use `store -a` to save a snapshot to IndexedDB, then next time you open the page, it restores automatically.
-
-## License
-
-MIT

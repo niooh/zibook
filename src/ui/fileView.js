@@ -1,5 +1,6 @@
 import { getFile, updateFile } from '../core/files.js';
-import { renderFileContent } from './renderFile.js';
+import { resolveLocalImageSources, renderFileContent } from './renderFile.js';
+
 
 /**
  * 渲染文件查看 / 编辑面板。
@@ -45,5 +46,7 @@ export function renderFile(el, app) {
       .replace(/<\s*\/?\s*script/gi, '&lt;$&script');
   } else {
     renderFileContent(body, file);
+    // 渲染完成后，解析所有图片的相对路径
+    resolveLocalImageSources(body, state.files, file.path);
   }
 }
