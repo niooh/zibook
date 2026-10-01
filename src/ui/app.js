@@ -1,0 +1,80 @@
+import { renderPath } from './pathView.js';
+import { renderFile } from './fileView.js';
+import { renderLog } from './logView.js';
+import { runCommand } from '../cli/commands.js';
+import { loadSnapshot } from '../core/storage.js';
+import { setFiles } from '../core/files.js';
+
+export function createApp(root) {
+  const state = {
+    files: new Map(),
+    selectedFile: null,
+    fileMode: 'read',
+    pathMode: 'simple',
+    panel: 'path',
+    expandedDirs: new Set(),
+    logs: ['zibook ready. type `help` for commands.']
+  };
+
+  root.innerHTML = `
+    <main class="app">
+      <form class="cli"><span>&gt;</span><input id="cliInput" autocomplete="off" spellcheck="false" placeholder="import | open src/main.js | file -e | export -a" /></form>
+      <nav class="tabs">
+        <button data-panel="path" type="button">path</button>
+        <button data-panel="file" type="button">file</button>
+        <button data-panel="log" type="button">log</button>
+      </nav>
+      <section class="panel" id="panel"></section>
+    </main>`;
+
+  const input = root.querySelector('#cliInput');
+  const panel = root.querySelector('#panel');
+  const tabs = [...root.querySelectorAll('.tabs button')];
+
+  const app = {
+    state,
+    log(msg) {
+      state.logs.push(String(msg));
+      if (state.logs.length > 1000) state.logs.splice(0, state.logs.length - 1000);
+      if (state.panel === 'log') this.render();
+    },
+    render() {
+      tabs.forEach(btn => btn.classList.toggle('active', btn.dataset.panel === state.panel));
+      panel.className = `panel panel-${state.panel}`;
+      if (state.panel === 'path') renderPath(panel, app);
+      else if (state.panel === 'file') renderFile(panel, app);
+      else renderLog(panel, state);
+    }
+  };
+
+  root.querySelector('.cli').onsubmit = async (e) => {
+    e.preventDefault();
+    const line = input.value.trim();
+    input.value = '';
+    await runCommand(app, line);
+  };
+
+  tabs.forEach(btn => {
+    btn.onclick = () => {
+      state.panel = btn.dataset.panel;
+      app.render();
+    };
+  });
+
+  restore(app);
+  app.render();
+  return app;
+}
+
+async function restore(app) {
+  try {
+    const snapshot = await loadSnapshot();
+    if (snapshot?.files?.length) {
+      setFiles(app.state, snapshot.files);
+      app.log(`restored: ${snapshot.files.length} files`);
+      app.render();
+    }
+  } catch (err) {
+    app.log(`storage restore failed: ${err.message || err}`);
+  }
+}

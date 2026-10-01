@@ -1,0 +1,139 @@
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  color: #111;
+  background: #fafafa;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input, textarea { font: inherit; }
+.app {
+  height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+}
+.cli {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: 0 1px 6px rgba(0,0,0,.04);
+}
+.cli span { color: #0a7; font-weight: 700; }
+.cli input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  min-width: 0;
+  background: transparent;
+  font-family: inherit;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+.tabs button {
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tabs button.active {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+.panel {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  overflow: auto;
+}
+.empty {
+  color: #777;
+  padding: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tree-row {
+  white-space: pre;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.5;
+}
+.tree-row:hover { background: #f4f4f4; }
+.tree-row.dir { font-weight: 650; }
+.tree-row.file.active { background: #e7f7ee; }
+.file-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.file-body {
+  padding: 14px;
+  min-height: calc(100% - 40px);
+}
+.editor {
+  width: 100%;
+  height: calc(100vh - 160px);
+  min-height: 420px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  white-space: pre;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.5;
+}
+.panel-log {
+  padding: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.5;
+}
+pre[class*="language-"] {
+  margin: 10px 0;
+  overflow: auto;
+  white-space: pre;
+}
+code[class*="language-"] {
+  white-space: pre;
+}
+.md-body {
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.md-body h1, .md-body h2, .md-body h3, .md-body h4 { margin: 18px 0 8px; }
+.md-body p { margin: 8px 0; }
+.md-body ul, .md-body ol { padding-left: 28px; }
+.md-body blockquote { border-left: 4px solid #ddd; margin: 12px 0; padding: 4px 14px; color: #555; }
+.md-body table { border-collapse: collapse; display: block; overflow-x: auto; white-space: nowrap; margin: 12px 0; }
+.md-body th, .md-body td { border: 1px solid #ddd; padding: 6px 10px; }
+.md-body img { max-width: 100%; }
+.md-body :not(pre) > code { background: #f3f3f3; border-radius: 3px; padding: 2px 4px; }
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+@media (max-width: 680px) {
+  .app { padding: 6px; gap: 6px; }
+  .cli { padding: 9px; }
+  .tabs button { flex: 1; padding: 7px 0; }
+  .file-body { padding: 10px; }
+}
