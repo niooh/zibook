@@ -4,6 +4,11 @@ import { importReplaceAll, importAppend, openFile, removePath, filesToArray } fr
 import { collectAll, collectTarget, downloadItems } from '../core/export.js';
 import { saveSnapshot, clearSnapshot } from '../core/storage.js';
 
+/**
+ * 执行用户输入的命令
+ * @param {Object} app - 应用实例，包含状态和UI方法
+ * @param {string} line - 用户输入的命令行
+ */
 export async function runCommand(app, line) {
   const cmd = parseCommand(line);
   if (!cmd.name) return;
@@ -28,6 +33,10 @@ export async function runCommand(app, line) {
   }
 }
 
+/**
+ * import命令：导入文件/ZIP
+ * 支持 -a/--append (追加) 和 -o/--overwrite (覆盖) 模式
+ */
 async function cmdImport(app, args) {
   const append = args.includes('-a') || args.includes('--append');
   const overwrite = args.includes('-o') || args.includes('--overwrite');
@@ -44,6 +53,10 @@ async function cmdImport(app, args) {
   app.log(`imported: ${res.imported}`);
 }
 
+/**
+ * export命令：导出文件
+ * 支持 -a (all) 和 -f (指定路径 file) 参数
+ */
 async function cmdExport(app, args) {
   if (args[0] === '-a') {
     const items = collectAll(app.state);
@@ -68,6 +81,9 @@ function cmdOpen(app, args) {
   app.log(`opened: ${app.state.selectedFile}`);
 }
 
+/**
+ * rm命令：删除文件或文件夹
+ */
 function cmdRm(app, args) {
   const path = args.join(' ');
   if (!path) throw new Error('missing path');
@@ -75,6 +91,11 @@ function cmdRm(app, args) {
   app.log(`removed ${res.kind}: ${path} (${res.count} file${res.count > 1 ? 's' : ''})`);
 }
 
+/**
+ * store命令：持久化操作
+ * -a: 保存当前工作区到IndexedDB
+ * -c: 清除IndexedDB中的保存
+ */
 async function cmdStore(app, args) {
   if (args[0] === '-a') {
     const files = filesToArray(app.state);
@@ -88,6 +109,11 @@ async function cmdStore(app, args) {
   throw new Error('usage: store -a | store -c');
 }
 
+/**
+ * file命令：控制文件查看模式
+ * -e: 切换到 edit 模式
+ * -r: 切换到 read only 模式
+ */
 function cmdFile(app, args) {
   if (args[0] === '-e') {
     if (!app.state.selectedFile) throw new Error('no selected file');
@@ -101,6 +127,11 @@ function cmdFile(app, args) {
   throw new Error('usage: file -e | file -r');
 }
 
+/**
+ * path命令：控制目录树展示模式
+ * -s: simple模式，只显示直接子节点
+ * -a: all模式，递归显示所有节点
+ */
 function cmdPath(app, args) {
   if (args[0] === '-s') {
     app.state.pathMode = 'simple';

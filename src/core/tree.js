@@ -1,5 +1,14 @@
 import { normalizePath } from './files.js';
 
+/**
+ * 目录树构建模块
+ * 将扁平的文件路径转换为层次化的树形结构
+ */
+
+/**
+ * 构建树形结构
+ * 从文件路径Map构建层次化的树节点
+ */
 export function buildTree(files) {
   const root = { name: '', path: '', type: 'dir', children: new Map() };
 
@@ -24,6 +33,9 @@ export function buildTree(files) {
   return root;
 }
 
+/**
+ * 递归排序树节点：文件夹在前，文件在后，按名称排序
+ */
 function sortNode(node) {
   node.children = new Map([...node.children.values()]
     .sort((a, b) => {
@@ -36,6 +48,11 @@ function sortNode(node) {
     }));
 }
 
+
+/**
+ * 生成可见节点列表
+ * 根据展示模式（simple/all）和展开状态决定哪些节点应该显示
+ */
 export function visibleNodes(root, { mode = 'simple', expandedDirs = new Set() } = {}) {
   const rows = [];
   for (const child of root.children.values()) walk(child, 0);

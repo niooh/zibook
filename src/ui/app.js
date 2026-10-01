@@ -5,6 +5,10 @@ import { runCommand } from '../cli/commands.js';
 import { loadSnapshot } from '../core/storage.js';
 import { setFiles } from '../core/files.js';
 
+/**
+ * 创建应用实例
+ * @param {HTMLElement} root - 根DOM元素
+ */
 export function createApp(root) {
   const state = {
     files: new Map(),
@@ -66,6 +70,9 @@ export function createApp(root) {
   return app;
 }
 
+/**
+ * 从IndexedDB恢复工作区
+ */
 async function restore(app) {
   try {
     const snapshot = await loadSnapshot();

@@ -1,3 +1,14 @@
+/**
+ * 核心文件管理模块
+ * 管理内存中的文件集合，提供文件的增删改查操作
+ */
+
+/**
+ * 规范化路径：统一路径格式
+ * - 将反斜杠转为正斜杠
+ * - 移除开头的./和多余的斜杠
+ * - 去除首尾空格
+ */
 export function normalizePath(path = '') {
   return String(path)
     .replace(/\\/g, '/')
@@ -7,6 +18,11 @@ export function normalizePath(path = '') {
     .trim();
 }
 
+/**
+ * 判断路径是否在指定目录下
+ * @param {string} path - 文件路径
+ * @param {string} dir - 目录路径
+ */
 export function rootName(path) {
   return normalizePath(path).split('/')[0] || '';
 }
@@ -45,6 +61,9 @@ export function hasDir(state, path) {
   return false;
 }
 
+/**
+ * 判断路径类型：file(文件)、dir(目录)、none(不存在)
+ */
 export function pathKind(state, path) {
   const p = normalizePath(path).replace(/\/$/, '');
   if (hasFile(state, p)) return 'file';
@@ -52,6 +71,9 @@ export function pathKind(state, path) {
   return 'none';
 }
 
+/**
+ * 打开并选中文件
+ */
 export function openFile(state, path) {
   const p = normalizePath(path);
   if (!hasFile(state, p)) throw new Error(`not a file: ${p}`);
@@ -67,6 +89,10 @@ export function updateFile(state, path, content) {
   file.modified = true;
 }
 
+/**
+ * 删除文件或目录
+ * @returns {Object} 删除结果，包含类型和文件数量
+ */
 export function removePath(state, path) {
   const p = normalizePath(path).replace(/\/$/, '');
   const kind = pathKind(state, p);
@@ -135,6 +161,9 @@ export function importAppend(state, items, overwrite = false) {
   return { imported, conflicts };
 }
 
+/**
+ * 将文件集合转为数组，用于序列化存储
+ */
 export function filesToArray(state) {
   return [...state.files.values()]
     .sort((a, b) => a.path.localeCompare(b.path))

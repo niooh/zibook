@@ -5,6 +5,7 @@ import { minify as minifyJs } from 'terser';
 
 let html = readFileSync('dist/index.html', 'utf8');
 
+// 内联JS
 const scriptMatch = html.match(/<script[^>]+src="([^"]+)"[^>]*><\/script>/);
 if (scriptMatch) {
   const jsPath = join('dist', scriptMatch[1].replace(/^\//, ''));
@@ -17,6 +18,7 @@ if (scriptMatch) {
   }
 }
 
+// 内联CSS
 const cssMatch = html.match(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/);
 if (cssMatch) {
   const cssPath = join('dist', cssMatch[1].replace(/^\//, ''));
@@ -28,6 +30,7 @@ if (cssMatch) {
   }
 }
 
+// 清理不必要的资源文件（保留字体文件）
 const assetsDir = join(process.cwd(), 'dist', 'assets');
 if (existsSync(assetsDir)) {
   for (const file of readdirSync(assetsDir)) {
@@ -40,6 +43,7 @@ if (existsSync(assetsDir)) {
   } catch {}
 }
 
+// 压缩HTML
 const minified = await minify(html, {
   collapseWhitespace: true,
   removeComments: true,
