@@ -22,7 +22,7 @@ export function createApp(root) {
 
   root.innerHTML = `
     <main class="app">
-      <form class="cli"><span>&gt;</span><input id="cliInput" autocomplete="off" spellcheck="false" placeholder="import | open src/main.js | file -e | export -a" /></form>
+      <input id="cliInput" autocomplete="off" spellcheck="false" placeholder="Input here..." />
       <nav class="tabs">
         <button data-panel="path" type="button">path</button>
         <button data-panel="file" type="button">file</button>
@@ -51,12 +51,14 @@ export function createApp(root) {
     }
   };
 
-  root.querySelector('.cli').onsubmit = async (e) => {
-    e.preventDefault();
-    const line = input.value.trim();
-    input.value = '';
-    await runCommand(app, line);
-  };
+  input.addEventListener('keydown', async (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const line = input.value;
+      input.value = '';
+      await runCommand(app, line);
+    }
+  });
 
   tabs.forEach(btn => {
     btn.onclick = () => {

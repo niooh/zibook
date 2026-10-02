@@ -16,48 +16,44 @@ button, input, textarea { font: inherit; }
   padding: 8px;
   gap: 8px;
 }
-.cli {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+#cliInput {
+  width: 100%;
   padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
   background: #fff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  box-shadow: 0 1px 6px rgba(0,0,0,.04);
+  border: 1px #ddd solid;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  font-family: ui-monospace, Consolas, monospace;
 }
-.cli span { color: #0a7; font-weight: 700; }
-.cli input {
-  flex: 1;
-  border: 0;
-  outline: 0;
-  min-width: 0;
-  background: transparent;
-  font-family: inherit;
-}
+/* 切换标签 */
 .tabs {
   display: flex;
   gap: 6px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);  /* 用阴影代替边框 */
 }
 .tabs button {
-  border: 1px solid #ddd;
-  background: #fff;
+  border: none;
+  background: transparent;
   padding: 7px 14px;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
+  color: #555;
 }
 .tabs button.active {
-  border-color: #111;
-  background: #111;
-  color: #fff;
+  background: #e6e6e6;
+  color: #111;
 }
+
 .panel {
   flex: 1;
   min-height: 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  border: none;
+  border-radius: 10px;
   background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   overflow: auto;
 }
 .empty {
